@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Punda.ai - Kazi Bila Mapozi</title>
+    <style>
+        :root {
+            /* Well-lit, vibrant, multi-color dark palette */
+            --bg-color: #0b0813;
+            --panel-bg: rgba(22, 19, 39, 0.65);
+            --panel-border: rgba(255, 255, 255, 0.12);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            
+            /* Neon color accents */
+            --matatu-green: #22c55e;
+            --neon-cyan: #06b6d4;
+            --neon-purple: #a855f7;
+            --accent-gradient: linear-gradient(135deg, #22c55e 0%, #06b6d4 100%);
+            
+            /* Chat Bubbles */
+            --user-bubble: linear-gradient(135deg, #16a34a 0%, #0891b2 100%);
+            --ai-bubble: rgba(255, 255, 255, 0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--bg-color);
+            /* High-energy, well-lit digital background blobs for maximum glassmorphism pop */
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(168, 85, 247, 0.25) 0%, transparent 45%),
+                radial-gradient(circle at 85% 30%, rgba(6, 182, 212, 0.25) 0%, transparent 50%),
+                radial-gradient(circle at 50% 85%, rgba(34, 197, 94, 0.2) 0%, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            overflow: hidden;
+        }
+
+        /* App Main Window */
+        .app-window {
+            width: 100%;
+            max-width: 850px;
+            height: 88vh;
+            background: var(--panel-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid var(--panel-border);
+            border-radius: 24px;
+            box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7), 
+                        inset 0 1px 1px rgba(255, 255, 255, 0.15),
+                        0 0 40px rgba(6, 182, 212, 0.05);
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            overflow: hidden;
+        }
+
+        /* Taskbar Header Nav */
+        .app-header {
+            padding: 16px 24px;
+            background: rgba(10, 8, 20, 0.5);
+            border-bottom: 1px solid var(--panel-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand-identity {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        
+        .brand-logo-img {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            object-fit: cover;
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .brand-text-cluster {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-name {
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(to right, #ffffff, #9ca3af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-tagline {
+            font-size: 0.7rem;
+            color: var(--matatu-green);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Navigation Taskbar Links */
+        .taskbar-nav {
+            display: flex;
+            gap: 16px;
+        }
+
+        .nav-link {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--panel-border);
+            color: var(--text-primary);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 10px rgba(6, 182, 212, 0.2);
+        }
+
+        /* Message Stream Feed */
+        .chat-feed {
+            padding: 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .chat-feed::-webkit-scrollbar {
+            width: 6px;
+        }
+        .chat-feed::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .bubble {
+            max-width: 75%;
+            padding: 15px 18px;
+            border-radius: 18px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .user-bubble {
+            background: var(--user-bubble);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .ai-bubble {
+            background: var(--ai-bubble);
+            border: 1px solid var(--panel-border);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            backdrop-filter: blur(5px);
+        }
+
+        /* Footer Input Section Layout */
+        .input-tray-wrapper {
+            background: rgba(10, 8, 20, 0.4);
+            border-top: 1px solid var(--panel-border);
+            padding: 18px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-composite {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+            position: relative;
+        }
+
+        .compose-textarea {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--panel-border);
+            border-radius: 16px;
+            padding: 14px 55px 14px 16px;
+            color: white;
+            font-family: inherit;
+            font-size: 0.95rem;
+            resize: none;
+            height: 52px;
+            max-height: 150px;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        .compose-textarea:focus {
+            border-color: var(--neon-cyan);
+            background: rgba(255, 255, 255, 0.06);
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.15);
+        }
+
+        /* Modern circular AI icon button layout */
+        .action-button-icon {
+            position: absolute;
+            right: 8px;
+            background: var(--accent-gradient);
+            color: white;
+            border: none;
+            height: 38px;
+            width: 38px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+        }
+
+        .action-button-icon svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: transform 0.2s ease;
+        }
+
+        .action-button-icon:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(6, 182, 212, 0.4);
+        }
+
+        .action-button-icon:disabled {
+            background: #242232;
+            color: var(--text-secondary);
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* Funny Disclaimer Text */
+        .punda-disclaimer {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            text-align: center;
+            letter-spacing: 0.01em;
+        }
+
+        .punda-disclaimer strong {
+            color: var(--neon-purple);
+        }
+
+        /* Modal About Panel Styling */
+        .about-modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5, 3, 10, 0.85);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0; pointer-events: none;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .about-modal.active {
+            opacity: 1; pointer-events: auto;
+        }
+
+        .modal-card {
+            background: rgba(30, 27, 53, 0.95);
+            border: 1px solid var(--panel-border);
+            border-radius: 20px;
+            max-width: 450px;
+            width: 100%;
+            padding: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .about-modal.active .modal-card {
+            transform: scale(1);
+        }
+
+        .modal-title { font-size: 1.4rem; font-weight: 700; margin-bottom: 12px; }
+        .modal-body { font-size: 0.95rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 20px; }
+        .close-modal-btn {
+            background: var(--accent-gradient); color: white; border: none; padding: 8px 24px; font-weight: 600; border-radius: 10px; cursor: pointer;
+        }
+
+        .error-text { color: #f87171; font-family: monospace; font-size: 0.85rem; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="app-window">
+        <!-- Navigation Taskbar -->
+        <header class="app-header">
+            <div class="brand-identity">
+                <!-- Replace with your real punda logo path later -->
+                <img src="punda_logo.png" onerror="this.src='https://images.unsplash.com/photo-1534759846116-5799c33ce22a?w=100&auto=format&fit=crop&q=60'" class="brand-logo-img" alt="Punda Core Logo">
+                <div class="brand-text-cluster">
+                    <div class="brand-name">Punda.ai</div>
+                    <div class="brand-tagline">Wera Bila Mapozi ⚡</div>
+                </div>
+            </div>
+            <nav class="taskbar-nav">
+                <button class="nav-link" onclick="toggleModal(true)">About</button>
+                <button class="nav-link" onclick="window.location.reload()">Reset Chat</button>
+            </nav>
+        </header>
+
+        <!-- Main Conversational Feed -->
+        <main class="chat-feed" id="chatFeed">
+            <div class="bubble ai-bubble">
+                Niaje msee! Mimi ni Punda.ai. Nimetulia hapa na niko tayari kuvuta mkokoteni wa data kukusaidia na maswali zako zote. Leta rieng yako tuchanuane! 🫏🔥
+            </div>
+        </main>
+
+        <!-- Footer Input Composite & Disclaimer Tray -->
+        <footer class="input-tray-wrapper">
+            <div class="input-composite">
+                <textarea id="composerInput" class="compose-textarea" placeholder="Uliza Punda swali lolote mzee..."></textarea>
+                <!-- Modern AI send arrow icon inside circular wrapper button -->
+                <button id="dispatchBtn" class="action-button-icon" onclick="askPunda()" title="Tuma swali">
+                    <svg viewBox="0 0 24 24">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+            </div>
+            <!-- Funny Disclaimer underneath text box -->
+            <div class="punda-disclaimer">
+                ⚠️ <strong>Ushauri wa bure:</strong> Punda pia huchoka na inaweza kuleta mambo yake au ikwame na makosa kiasi. Rada safi kila wakati!
+            </div>
+        </footer>
+    </div>
+
+    <!-- About Experimental Modal Panel Component -->
+    <div class="about-modal" id="aboutModal" onclick="toggleModal(false)">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="modal-title">🫏 Kuhusu Punda.ai</div>
+            <div class="modal-body">
+                Punda.ai is an experimental, localized AI experience handcrafted and deployed by <strong>Musyoka</strong>. 
+                <br><br>
+                It is engineered on top of highly optimization-layered inference pipelines to provide witty, fast, and culturally relatable information delivery directly to your screen.
+            </div>
+            <button class="close-modal-btn" onclick="toggleModal(false)">Sawa, Nimeelewa</button>
+        </div>
+    </div>
+
+    <script>
+        // Paste your unedited real token inside the string quotes below
+        const HARDCODED_TOKEN = "YOUR_REAL_HF_TOKEN_HERE";
+
+        const loadingPhrases = [
+            "Punda inavuta mkokoteni wa data...",
+            "Ngoja kiasi msee, rada inajipanga...",
+            "Hapa ni wera tu, punda inasafiri kwa wire...",
+            "Tuliza bro, punda iko jikoni..."
+        ];
+
+        async function askPunda() {
+            const textInputField = document.getElementById('composerInput');
+            const userPromptText = textInputField.value.trim();
+            const chatFeed = document.getElementById('chatFeed');
+            const dispatchBtn = document.getElementById('dispatchBtn');
+
+            if (HARDCODED_TOKEN.includes("YOUR_REAL_HF_TOKEN")) {
+                alert("Buda! Umesahau kuweka ile token yako halisi ndani ya code.");
+                return;
+            }
+            if (!userPromptText) return;
+
+            renderMessageNode(userPromptText, 'user-bubble');
+            textInputField.value = '';
+            dispatchBtn.disabled = true;
+
+            const randomLoadingText = loadingPhrases[Math.floor(Math.random() * loadingPhrases.length)];
+            const aiResponsePlaceholder = renderMessageNode(randomLoadingText, 'ai-bubble');
+
+            try {
+                const response = await fetch("https://router.huggingface.co/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Authorization": `Bearer ${HARDCODED_TOKEN}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        model: "Qwen/Qwen2.5-Coder-7B-Instruct",
+                        messages: [
+                            { 
+                                role: "system", 
+                                content: "You are Punda.ai, a sharp, incredibly helpful, and witty AI assistant built for Kenyan friends. You speak naturally in English mixed creatively with Swahili and everyday casual Sheng (e.g. 'mambo', 'vipi', 'rada safi', 'buda', 'msee', 'rieng'). Maintain a hardworking, energetic persona like a donkey pulling data, but exceptionally intelligent. Keep explanations quick and use local context when answering." 
+                            },
+                            { role: "user", content: userPromptText }
+                        ],
+                        max_tokens: 450
+                    })
+                });
+
+                const jsonPayload = await response.json();
+
+                if (response.ok && jsonPayload && jsonPayload.choices && jsonPayload.choices[0]) {
+                    let reply = jsonPayload.choices[0].message.content;
+                    aiResponsePlaceholder.innerText = reply.trim();
+                } else {
+                    const errDetail = jsonPayload.error?.message || JSON.stringify(jsonPayload);
+                    aiResponsePlaceholder.innerHTML = `<strong>Punda imekwama hapa kiasi!</strong><div class="error-text">Error: ${errDetail}</div>`;
+                }
+
+            } catch (networkError) {
+                aiResponsePlaceholder.innerHTML = `<strong>Rada imepotea kabisa!</strong><div class="error-text">Error: ${networkError.message}</div>`;
+            } finally {
+                dispatchBtn.disabled = false;
+                chatFeed.scrollTop = chatFeed.scrollHeight;
+            }
+        }
+
+        function renderMessageNode(messageContent, stylisticClass) {
+            const chatFeed = document.getElementById('chatFeed');
+            const elementBubble = document.createElement('div');
+            elementBubble.className = `bubble ${stylisticClass}`;
+            elementBubble.innerText = messageContent;
+            chatFeed.appendChild(elementBubble);
+            chatFeed.scrollTop = chatFeed.scrollHeight;
+            return elementBubble;
+        }
+
+        function toggleModal(state) {
+            document.getElementById('aboutModal').classList.toggle('active', state);
+        }
+
+        const textareaDom = document.getElementById('composerInput');
+        textareaDom.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+
+        textareaDom.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                askPunda();
+            }
+        });
+    </script>
+</body>
+</html>
